@@ -87,6 +87,22 @@ bool ZeApp::canAccessPeer(uint32_t device_index_0, uint32_t device_index_1) {
 
   SUCCESS_OR_TERMINATE(zeDeviceCanAccessPeer(
       _devices[device_index_0], _devices[device_index_1], &canAccess));
+  if (canAccess) {
+    ze_device_p2p_bandwidth_exp_properties_t P2PBandwidthProps = {};
+    P2PBandwidthProps.stype = ZE_STRUCTURE_TYPE_DEVICE_P2P_BANDWIDTH_EXP_PROPERTIES;
+    ze_device_p2p_properties_t P2PProps = {};
+    P2PProps.stype = ZE_STRUCTURE_TYPE_DEVICE_P2P_PROPERTIES;
+    P2PProps.pNext = &P2PBandwidthProps;
+    SUCCESS_OR_TERMINATE(zeDeviceGetP2PProperties(_devices[device_index_0], _devices[device_index_1], &P2PProps));
+    std::cerr << "Devices " << device_index_0 << " and " << device_index_1
+          << " P2PProps.flags = " << P2PProps.flags << std::endl;
+    std::cerr << " P2PBandwidthProps.bandwidthUnit = " << P2PBandwidthProps.bandwidthUnit << std::endl;
+    std::cerr << " P2PBandwidthProps.latencyUnit = " << P2PBandwidthProps.latencyUnit << std::endl;
+    std::cerr << " P2PBandwidthProps.logicalBandwidth = " << P2PBandwidthProps.logicalBandwidth << std::endl;
+    std::cerr << " P2PBandwidthProps.logicalLatency = " << P2PBandwidthProps.logicalLatency << std::endl;
+    std::cerr << " P2PBandwidthProps.physicalBandwidth = " << P2PBandwidthProps.physicalBandwidth << std::endl;
+    std::cerr << " P2PBandwidthProps.physicalLatency = " << P2PBandwidthProps.physicalLatency << std::endl;
+  }
   return canAccess;
 }
 
